@@ -81,7 +81,7 @@ Aspectize.Extend("JQueryAutoComplete", {
                     }
                 };
 
-                $(elem).on("blur keyup", function (e) {
+                $(elem).off(".aspAC").on("blur.aspAC keyup.aspAC", function (e) {
 
                     if (e.type === 'keyup') {
                         if (e.keyCode === 13) {
@@ -161,11 +161,16 @@ Aspectize.Extend("JQueryAutoComplete", {
                     ac.data(attribute)._renderItem = function (ul, item) {
                         item.type = item.type || '';
 
-                        var linkValue = '<a class="' + item.type + '">' + item.label + '</a>';
+                        //var linkValue = '<a class="' + item.type + '">' + item.label + '</a>';
 
-                        if (item.title) {
-                            linkValue = '<a class="' + item.type + ' title="' + item.title + '">' + item.label + '</a>';
-                        }
+                        //if (item.title) {
+                        //    linkValue = '<a class="' + item.type + '" title="' + item.title + '">' + item.label + '</a>';
+                        //}
+
+                        var linkValue = $('<a></a>').addClass(item.type || '').text(item.label);
+
+                        if (item.title) linkValue.attr('title', item.title);
+
                         return $('<li class="ui-menu-item" role="presentation"></li>')
                             .data("item.autocomplete", item)
                             .append(linkValue)
