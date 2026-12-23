@@ -35,6 +35,7 @@ Aspectize.Extend("JQueryAutoComplete", {
 
         var first = true;
         var labelPropertyName = 'Label';
+        var scrollEvent = 'scroll.aspAC' + new Date().getTime() + Math.floor(Math.random() * 100000);
 
         $(elem).autocomplete({
 
@@ -122,7 +123,7 @@ Aspectize.Extend("JQueryAutoComplete", {
                         if (maxHeight > 0) {
 
                             o.maxHeight = maxHeight + "px";
-                            o.overflowY = "overflow";
+                            o.overflowY = "auto";
                             o.overflowX = "hidden";
                         }
                         autocomplete.menu.element.css(o);
@@ -140,14 +141,19 @@ Aspectize.Extend("JQueryAutoComplete", {
                         // Initial position
                         repositionMenu();
                         // Reposition on scroll
-                        $(window).on("scroll.autocomplete", repositionMenu);
+                        //$(window).on("scroll.autocomplete", repositionMenu);
                         // Also handle scrolling in parent containers
-                        input.parents().on("scroll.autocomplete", repositionMenu);
+                        //input.parents().on("scroll.autocomplete", repositionMenu);
+
+                        $(window).off(scrollEvent).on(scrollEvent, repositionMenu);
+                        input.parents().off(scrollEvent).on(scrollEvent, repositionMenu);
                     },
                     close: function () {
                         // Clean up scroll listeners
-                        $(window).off("scroll.autocomplete");
-                        $(elem).parents().off("scroll.autocomplete");
+                        //$(window).off("scroll.autocomplete");
+                        //$(elem).parents().off("scroll.autocomplete");
+                        $(window).off(scrollEvent);
+                        $(elem).parents().off(scrollEvent);
                     }
                 };
 
@@ -221,7 +227,7 @@ Aspectize.Extend("JQueryAutoComplete", {
 
                 var ac = $(elem).autocomplete(options);
                 if (options.minLength === 0) {
-                    ac.on('click', function () {
+                    ac.on('click.aspAC', function () {
 
                         $(elem).autocomplete("search", "");
                     });
@@ -232,11 +238,16 @@ Aspectize.Extend("JQueryAutoComplete", {
                     ac.data(attribute)._renderItem = function (ul, item) {
                         item.type = item.type || '';
 
-                        var linkValue = '<div class="ui-menu-item-wrapper ' + item.type + '">' + item.label + '</div>';
+                        //var linkValue = '<div class="ui-menu-item-wrapper ' + item.type + '">' + item.label + '</div>';
 
-                        if (item.title) {
-                            linkValue = '<div class="ui-menu-item-wrapper ' + item.type + '" title="' + item.title + '">' + item.label + '</div>';
-                        }
+                        //if (item.title) {
+                        //    linkValue = '<div class="ui-menu-item-wrapper ' + item.type + '" title="' + item.title + '">' + item.label + '</div>';
+                        //}
+
+                        var linkValue = $('<div class="ui-menu-item-wrapper"></div>').addClass(item.type || '').text(item.label);
+
+                        if (item.title) linkValue.attr('title', item.title);
+
                         return $('<li class="ui-menu-item" role="presentation"></li>')
                             .data("item.autocomplete", item)
                             .append(linkValue)
